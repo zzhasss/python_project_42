@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Все алгоритмы{% endblock %}
+{% block body %}
+<a class="back" href="{{ url_for('home') }}">← Главная</a>
+<h1>Все алгоритмы</h1>
+<p class="lead">Выберите алгоритм, чтобы разобрать его по шагам и проверить на своих данных.</p>
+<div class="actions filters" aria-label="Фильтр разделов">
+  <button data-filter="all" aria-pressed="true">Все</button>
+  {% for group in categories %}
+    <button data-filter="{{ group.slug }}" aria-pressed="false">{{ group.name }}</button>
+  {% endfor %}
+</div>
+{% include "_lessons.html" %}
+{% endblock %}

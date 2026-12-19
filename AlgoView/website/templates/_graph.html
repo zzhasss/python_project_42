@@ -1,0 +1,103 @@
+{% set breadth = lesson.slug == 'bfs' %}
+{% set other = 'dfs' if breadth else 'bfs' %}
+<section class="panel settings">
+  <form id="graph-form" method="post" action="{{ url_for('traversal_steps', method=lesson.slug) }}" data-mode="{{ lesson.slug }}">
+    <label class="field">Вид графа
+      <select name="kind">
+        <option value="tree">Дерево</option><option value="star">Звезда</option>
+        <option value="cycle">Цикл</option><option value="path">Цепочка</option>
+        <option value="grid">Решётка</option><option value="random" selected>Случайный</option>
+      </select>
+    </label>
+    <label class="field">Число вершин
+      <input type="number" name="size" min="3" max="20" value="7" required>
+    </label>
+    <label class="field">Старт
+      <select name="start">{% for v in range(1,8) %}<option>{{ v }}</option>{% endfor %}</select>
+    </label>
+    <button class="primary" type="submit">Сгенерировать</button>
+  </form>
+  <p class="hint">От 3 до 20 вершин · Выбрать старт можно и нажатием на вершину. Генерация заменяет текущий граф.</p>
+  <p id="error" role="alert" hidden></p>
+</section>
+<div class="workspace">
+  <section class="panel board">
+    <div class="line"><h2 id="graph-title">Дерево</h2><span id="counter"></span></div>
+    <div class="graph-tools">
+      <button id="edit" aria-pressed="false">Изменить рёбра</button>
+      <a id="other" href="{{ url_for('lesson_page', slug=other) }}">Этот граф в {{ other|upper }} →</a>
+    </div>
+    <div id="canvas-scroll">
+      <div id="network" role="group" aria-label="Вершины графа">
+        <svg id="edges" aria-hidden="true" preserveAspectRatio="none"></svg>
+      </div>
+    </div>
+    <div id="key">
+      <span>Не открыта</span><span class="waiting">{{ 'В очереди' if breadth else 'В стеке' }}</span>
+      <span class="active">Текущая</span><span class="closed">Завершена</span>
+    </div>
+    <p id="edit-help" hidden aria-live="polite"></p>
+    <div class="memory">
+      <div class="line"><b>{{ 'Очередь' if breadth else 'Стек' }}</b><small>{{ 'Берём слева' if breadth else 'Снимаем справа' }}</small></div>
+      <div id="pending" class="tokens"></div>
+      <b>Порядок посещения</b>
+      <div id="visited" class="tokens"></div>
+    </div>
+    <p id="message" aria-live="polite">Загрузка графа…</p>
+    <div class="stats">
+      <span>Посещено <b id="count"></b></span>
+      <span>Просмотры <b id="scans"></b></span>
+      <span>{{ 'Расстояние' if breadth else 'Глубина' }} <b id="metric"></b></span>
+    </div>
+    <input id="timeline" type="range" min="0" max="1" value="0" aria-label="Перейти к шагу">
+    {% include "_controls.html" %}
+  </section>
+  <section class="panel source">
+    <h2>Код на Python</h2>
+    {% if breadth %}
+    <pre><code><span><i>from</i> collections <i>import</i> deque</span>
+<span>dist = {start: 0}</span>
+<span>q = deque([start])</span>
+<span><i>while</i> q:</span>
+<span>    v = q.popleft()</span>
+<span>    <i>for</i> u <i>in</i> graph[v]:</span>
+<span>        <i>if</i> u <i>not in</i> dist:</span>
+<span>            dist[u] = dist[v] + 1</span>
+<span>            q.append(u)</span></code></pre>
+    <h3>Кто следующий?</h3>
+    <p>Очередь хранит уже открытые вершины. Добавляем справа, берём слева. Если из вершины 1 открылись 2 и 3, то очередь отдаст 2 первой.</p>
+    <p>Расстояние до текущей вершины — минимальное число рёбер от старта. До самой стартовой вершины оно равно нулю.</p>
+    {% else %}
+    <pre><code><span>seen = set()</span>
+<span><i>def</i> visit(v):</span>
+<span>    seen.add(v)</span>
+<span>    <i>for</i> u <i>in</i> graph[v]:</span>
+<span>        <i>if</i> u <i>not in</i> seen:</span>
+<span>            visit(u)</span>
+<span>    <i>return</i></span>
+<span>visit(start)</span></code></pre>
+    <h3>Куда возвращаемся?</h3>
+    <p>Каждый вызов <code>visit</code> добавляет вершину справа в стек вызовов. Когда соседи заканчиваются, вызов завершается. Продолжаем с предыдущей вершины.</p>
+    <p>Фиолетовая линия выделяет текущий путь. Глубина показывает число рёбер в нём. У стартовой вершины глубина равна нулю.</p>
+    {% endif %}
+    <h3>Как читать шаги</h3>
+    <p>Соседей проверяем по возрастанию номеров. Вершина попадает в порядок посещения при первом обнаружении. Повторный просмотр ребра увеличивает только счётчик просмотров.</p>
+    <p>У завершённой вершины проверены все соседи. Если после редактирования граф распался на части, обход покажет только достижимые вершины.</p>
+  </section>
+</div>
+<article class="panel prose theory">
+  <h2>{{ 'Как найти кратчайший путь?' if breadth else 'Как пройти всю ветвь?' }}</h2>
+  {% if breadth %}
+  <p>На дереве из семи вершин начнём с 1. Сначала обнаружим соседей 2 и 3, затем их детей 4, 5, 6 и 7. Все вершины на расстоянии одного ребра попадают в очередь раньше вершин на расстоянии двух рёбер.</p>
+  <p>Поэтому в невзвешенном графе первый найденный путь до вершины уже кратчайший по числу рёбер. Для восстановления пути можно запоминать, из какой вершины мы пришли. Попробуйте соединить 1 и 7 и сравнить расстояния.</p>
+  {% else %}
+  <p>На дереве из семи вершин начнём с 1. Перейдём к 2, затем к 4. У четвёрки есть только уже знакомая вершина 2. Завершаем вызов для 4, возвращаемся к 2 и переходим к 5.</p>
+  <p>В графе с циклом множество <code>seen</code> не даёт бесконечно ходить по кругу. Обход в глубину позволяет проверить достижимость, но первый найденный путь может оказаться длиннее кратчайшего.</p>
+  {% endif %}
+  <h3>Почему время обхода равно O(V + E)?</h3>
+  <p>V — число вершин, E — число рёбер. Каждую достижимую вершину открываем один раз. В связном неориентированном графе каждое ребро встречается в двух списках смежности, поэтому полный обход даёт 2E просмотров. У дерева из семи вершин шесть рёбер, значит, будет 12 просмотров.</p>
+  <p>Для отметок и {{ 'очереди' if breadth else 'стека вызовов' }} нужно O(V) дополнительной памяти. История для перемотки хранится отдельно.</p>
+  {% include "_application.html" %}
+</article>
+{% include "_quiz.html" %}
+<div class="actions"><a class="btn" href="{{ url_for('category_page', group='graphs') }}">← Все обходы</a></div>

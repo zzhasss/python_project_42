@@ -1,0 +1,75 @@
+<section class="panel settings">
+  <form id="settings" action="{{ url_for('binary_steps' if binary else 'search_steps') }}" method="post">
+    <div class="switch">
+      <label><input type="radio" name="mode" value="generate" checked>Генератор</label>
+      <label><input type="radio" name="mode" value="manual">Свой массив</label>
+    </div>
+    <label class="field generated">Размер массива
+      <input type="number" name="size" min="2" max="50" value="8" required>
+    </label>
+    <label class="field generated">{{ "Наличие цели" if binary else "Положение цели" }}
+      <select name="position">
+        {% if binary %}
+        <option value="present">Число есть</option>
+        {% else %}
+        <option value="random">Случайное</option>
+        <option value="first">В начале</option>
+        <option value="middle">В середине</option>
+        <option value="last">В конце</option>
+        {% endif %}
+        <option value="absent">Числа нет</option>
+      </select>
+    </label>
+    <label class="field manual" hidden>Массив через запятую или пробел
+      <input name="numbers" value="{{ '1, 3, 5, 7, 9, 11, 13' if binary else '4, 8, 2, 6, 7, 3, 7, 9' }}" maxlength="500" required disabled>
+    </label>
+    <label class="field target">Ищем
+      <input type="number" name="target" min="1" max="100" value="{{ 11 if binary else 7 }}" required>
+    </label>
+    <button class="primary" type="submit">Сгенерировать</button>
+  </form>
+  <p class="hint">От 2 до 50 элементов · Целые числа от 1 до 100{% if binary %} · По возрастанию, можно с повторами{% endif %}</p>
+  <p role="alert" id="error" hidden></p>
+</section>
+<div class="workspace">
+  <section class="panel board" aria-label="Визуализация поиска">
+    <div class="line"><h2 id="goal">Поиск</h2><span id="counter"></span></div>
+    <div id="array" {% if binary %}class="binary"{% endif %} aria-label="Элементы массива и их индексы"></div>
+    {% if binary %}
+    <p id="interval">Границы <b id="bounds"></b> · <span id="middle"></span></p>
+    {% endif %}
+    <p id="message" aria-live="polite">Загрузка примера…</p>
+    <div class="stats">
+      <span>Проверено <b id="checks">0</b></span>
+      <span>Индекс <b id="index">—</b></span>
+      <span>{{ "В границах" if binary else "Осталось проверить" }} <b id="remaining">—</b></span>
+    </div>
+    <input type="range" min="0" max="8" value="0" id="timeline" aria-label="Перейти к шагу">
+    {% include "_controls.html" %}
+  </section>
+  <section class="panel source">
+    <h2>Код на Python</h2>
+    {% if binary %}
+    <pre><code><span><i>def</i> binary_search(a, x):</span>
+<span>    left, right = 0, len(a) - 1</span>
+<span>    <i>while</i> left &lt;= right:</span>
+<span>        mid = (left + right) // 2</span>
+<span>        <i>if</i> a[mid] == x:</span>
+<span>            <i>return</i> mid</span>
+<span>        <i>if</i> a[mid] &lt; x:</span>
+<span>            left = mid + 1</span>
+<span>        <i>else</i>:</span>
+<span>            right = mid - 1</span>
+<span>    <i>return</i> -1</span></code></pre>
+    <p>Одна проверка относится к одной позиции. Сдвиг границы показан отдельным шагом и не увеличивает счётчик.</p>
+    {% else %}
+    <pre><code><span><i>def</i> linear_search(a, target):</span>
+<span>    <i>for</i> i, x <i>in</i> enumerate(a):</span>
+<span>        <i>if</i> x == target:</span>
+<span>            <i>return</i> i</span>
+<span>    <i>return</i> -1</span></code></pre>
+    <p>Подсветка показывает, где мы находимся в алгоритме. Один шаг — проверка одного элемента.</p>
+    <p>Функция возвращает индекс первого совпадения или <code>-1</code>, если числа нет.</p>
+    {% endif %}
+  </section>
+</div>

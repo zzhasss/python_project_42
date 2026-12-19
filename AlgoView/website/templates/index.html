@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block head %}
+  <script defer src="{{ url_for('static', filename='js/showcase.js') }}"></script>
+{% endblock %}
+{% block body %}
+<section class="hero">
+  <div>
+    <h1>Алгоритмы<br><em>в действии</em></h1>
+    <p class="lead">Разбирайте работу алгоритмов шаг за шагом. Меняйте входные данные и наблюдайте, как меняется ход решения.</p>
+    <div class="actions">
+      <a class="btn primary" href="{{ url_for('lesson_page', slug='linear-search') }}">Начать изучение <span>→</span></a>
+      <a class="btn" href="{{ url_for('catalog') }}">Все алгоритмы</a>
+    </div>
+  </div>
+  <div class="panel demo" aria-hidden="true">
+    <svg class="showcase" viewBox="0 0 558 355"></svg>
+  </div>
+</section>
+<h2>Разделы пособия</h2>
+<div class="cards">
+  {% for group in categories %}
+    <a class="card {{ group.slug }}" href="{{ url_for('category_page', group=group.slug) }}">
+      <div class="art"><img src="{{ url_for('static', filename='images/' ~ group.slug ~ '.svg') }}" alt=""></div>
+      <div class="line"><h3>{{ group.name }}</h3><span class="arrow">→</span></div>
+      <p>{{ group.description }} · {{ group.lessons|length }} алгоритма</p>
+    </a>
+  {% endfor %}
+</div>
+{% endblock %}

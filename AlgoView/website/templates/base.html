@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Алгоритмы в действии{% endblock %} · AlgoView</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/logo.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=5) }}">
+  <script defer src="{{ url_for('static', filename='js/progress.js') }}"></script>
+  {% block head %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css', v=5) }}">
+  <script defer src="{{ url_for('static', filename='js/main.js', v=5) }}"></script>
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="Основное меню">
+      <a class="brand" href="{{ url_for('home') }}">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" width="38" height="38" alt="">AlgoView
+      </a>
+      <a class="nav-item" href="{{ url_for('catalog') }}">Алгоритмы</a>
+      <a class="nav-item" href="{{ url_for('about') }}">О проекте</a>
+      <button type="button" class="theme" aria-label="Тёмная тема" aria-pressed="false" title="Переключить тему">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg>
+      </button>
+    </nav>
+  </header>
+  <main class="wrap">{% block body %}{% endblock %}</main>
+</body>
+</html>

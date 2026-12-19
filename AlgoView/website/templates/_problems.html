@@ -1,0 +1,31 @@
+<section class="panel problems" aria-labelledby="problems-title">
+  <div class="line">
+    <h2 id="problems-title">Задачи для закрепления</h2>
+    <a class="provider" href="https://codeforces.com/problemset?locale=ru" target="_blank" rel="noopener">Codeforces ↗︎</a>
+  </div>
+  <p>Чем выше рейтинг, тем сложнее задача. {% if sorting %}Попробуйте применить изученную сортировку там, где нужно упорядочить данные. Возможны и другие решения.{% else %}Начните с первой и попробуйте использовать идею из урока.{% endif %}</p>
+  {% for group in lesson.problems | batch(3) %}
+  <div class="problem-set" {% if not loop.first %}hidden{% endif %}>
+    {% for problem in group %}
+    <div class="problem-row" data-code="{{ problem.code }}" data-synced="{{ problem.synced_at or 0 }}">
+      <div>
+        <a href="{{ problem.url }}" target="_blank" rel="noopener"><span>{{ problem.code }}</span> <strong>{{ problem.name }}</strong> ↗︎</a>
+        <div class="problem-meta">
+          <span class="solved" {% if problem.solved_count is none %}hidden{% endif %}
+                title="Сколько пользователей Codeforces решили задачу">{% if problem.solved_count is not none %}Решили {{ "{:,}".format(problem.solved_count).replace(",", " ") }} чел.{% endif %}</span>
+          <div class="problem-tags">{% for tag in problem.tag_names %}<span>{{ tag }}</span>{% endfor %}</div>
+        </div>
+        <details><summary>Подсказка</summary><p>{{ problem.hint }}</p></details>
+      </div>
+      <span class="rating">Рейтинг {{ problem.rating }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+  <div class="task-nav">
+    <button id="previous-tasks" disabled>← Назад</button>
+    <span id="task-page" role="status">Подборка 1 из {{ (lesson.problems|length + 2) // 3 }}</span>
+    <button id="next-tasks" class="primary" data-url="{{ url_for('update_problems') }}">Другие задачи →</button>
+  </div>
+  <div id="sync-info" role="status" aria-live="polite">Codeforces · Сохранённая подборка</div>
+</section>

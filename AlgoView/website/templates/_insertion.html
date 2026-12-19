@@ -1,0 +1,46 @@
+<div class="workspace">
+  <section class="panel board" aria-label="Визуализация сортировки">
+    <div class="line"><h2 id="pass">По возрастанию</h2><span id="counter"></span></div>
+    <div class="tabletop" tabindex="0" aria-label="Карты в порядке следования в массиве">
+      <div id="deck"><div id="gap" hidden></div></div>
+    </div>
+    <p id="message" aria-live="polite">Загрузка примера…</p>
+    <div class="stats">
+      <span>Сравнения <b id="comparisons">0</b></span>
+      <span>Сдвиги <b id="shifts">0</b></span>
+      <span>Вставки <b id="inserts">0</b></span>
+    </div>
+    <input type="range" min="0" max="1" value="0" id="timeline" aria-label="Перейти к шагу">
+    {% include "_controls.html" %}
+  </section>
+  <section class="panel source">
+    <h2>Код на Python</h2>
+    <pre><code><span><i>def</i> insertion_sort(a):</span>
+<span>    <i>for</i> i <i>in</i> range(1, len(a)):</span>
+<span>        key = a[i]</span>
+<span>        j = i</span>
+<span>        <i>while</i> j &gt; 0 and a[j-1] &gt; key:</span>
+<span>            a[j] = a[j-1]</span>
+<span>            j -= 1</span>
+<span>        a[j] = key</span>
+<span>    <i>return</i> a</span></code></pre>
+    <p>Красная карта — число <code>key</code>. Фиолетовая рамка отмечает соседа для сравнения, пунктир — свободное место.</p>
+    <p>Зелёные карты уже упорядочены между собой. При следующей вставке они ещё могут сдвинуться. Масть на порядок не влияет.</p>
+  </section>
+</div>
+<article class="panel prose theory">
+  <h2>Как найти место для тройки?</h2>
+  <p>В массиве <code>[2, 5, 8, 3, 6]</code> первые три числа уже стоят по возрастанию. Поднимаем 3. Сравниваем её с 8 и сдвигаем 8 вправо. Так же поступаем с 5. Двойка меньше тройки, поэтому останавливаемся и вставляем 3 сразу после 2.</p>
+  <p>Получаем <code>[2, 3, 5, 8, 6]</code>. Чтобы поставить тройку, понадобились три сравнения значений, два сдвига и одна вставка.</p>
+  <h3>Что считают счётчики?</h3>
+  <p>Сравнение — проверка значения соседней карты. Сдвиг — перенос большей карты на одно место вправо. Вставка — запись поднятой карты в свободную позицию, даже если карта вернулась на прежнее место. Проверки границы массива в число сравнений не входят.</p>
+  <h3>Как влияет порядок чисел?</h3>
+  <p>Уже отсортированный массив требует n − 1 сравнений и ни одного сдвига. Это лучший случай, <b>O(n)</b>. Для разных чисел в порядке убывания каждый раз приходится идти до начала ряда. Число сдвигов равно n(n − 1) / 2, а время работы — <b>O(n²)</b>.</p>
+  <p>Код выше использует <b>O(1)</b> дополнительной памяти. Для перемотки сайт отдельно хранит порядок карт на каждом шаге.</p>
+  {% include "_application.html" %}
+</article>
+{% include "_quiz.html" %}
+<div class="actions">
+  <a class="btn" href="{{ url_for('lesson_page', slug='bubble-sort') }}">← Пузырьковая сортировка</a>
+  <a class="btn primary" href="{{ url_for('lesson_page', slug='quick-sort') }}">Быстрая сортировка →</a>
+</div>

@@ -1,0 +1,18 @@
+{% for group in categories %}
+<section class="group {{ group.slug }}" id="{{ group.slug }}">
+  <h2>{{ group.name }}</h2>
+  <div class="cards">
+    {% for item in group.lessons %}
+      <a class="card lesson" href="{{ url_for('lesson_page', slug=item.slug) }}">
+        <div class="line">
+          <span class="tag" data-progress="{{ item.slug }}">Интерактивный урок</span>
+          <span class="arrow">→</span>
+        </div>
+        <h3>{{ item.name }}</h3>
+        <p>{{ item.description }}</p>
+        <div class="line meta"><span>{{ item.level }}</span><code>{{ item.time }}</code></div>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}

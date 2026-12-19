@@ -1,0 +1,18 @@
+{
+  "binary search": "Бинарный поиск", "implementation": "Реализация", "math": "Математика",
+  "strings": "Строки", "brute force": "Перебор", "sortings": "Сортировки",
+  "greedy": "Жадные алгоритмы", "constructive algorithms": "Конструктивные алгоритмы",
+  "hashing": "Хеширование", "dp": "Динамическое программирование", "graphs": "Графы",
+  "dfs and similar": "Обход в глубину и похожие методы", "trees": "Деревья",
+  "shortest paths": "Кратчайшие пути", "two pointers": "Два указателя",
+  "combinatorics": "Комбинаторика", "data structures": "Структуры данных",
+  "geometry": "Геометрия", "dsu": "Система непересекающихся множеств",
+  "number theory": "Теория чисел", "graph matchings": "Паросочетания",
+  "bitmasks": "Битовые маски", "probabilities": "Вероятности", "flows": "Потоки",
+  "divide and conquer": "Разделяй и властвуй", "ternary search": "Тернарный поиск",
+  "games": "Игры", "matrices": "Матрицы", "string suffix structures": "Суффиксные структуры",
+  "meet-in-the-middle": "Встреча посередине", "schedules": "Расписания",
+  "expression parsing": "Разбор выражений", "interactive": "Интерактивные задачи",
+  "fft": "Быстрое преобразование Фурье", "chinese remainder theorem": "Китайская теорема об остатках",
+  "2-sat": "2-SAT", "*special": "Специальная задача"
+}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ category.name }}{% endblock %}
+{% block body %}
+<a class="back" href="{{ url_for('home') }}">← Главная</a>
+<div class="category {{ category.slug }}">
+  <div><h1>{{ category.name }}</h1><p class="lead">{{ category.intro }}</p></div>
+  <div class="art"><img src="{{ url_for('static', filename='images/' ~ category.slug ~ '.svg') }}" alt=""></div>
+</div>
+{% set categories = [category] %}
+{% include "_lessons.html" %}
+{% endblock %}

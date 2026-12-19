@@ -1,0 +1,17 @@
+<script type="application/json" id="question-data">{{ questions | tojson }}</script>
+<section id="practice" class="panel prose" data-lesson="{{ lesson.slug }}" aria-labelledby="quiz-title">
+  <div class="line">
+    <h2 id="quiz-title">Проверьте себя <span class="tag completed" data-progress="{{ lesson.slug }}" hidden>✓ Пройдено</span></h2>
+    <div class="quiz-progress"><span id="question-number"></span><span id="dots" aria-hidden="true"></span></div>
+  </div>
+  <div id="question-body">
+    <p id="question" tabindex="-1"></p>
+    <div class="actions" id="answers" role="group" aria-labelledby="question"></div>
+    <p id="feedback" role="status"></p>
+  </div>
+  <div class="line quiz-actions">
+    <button id="try-example">Проверить в визуализаторе ↑</button>
+    <button class="primary" id="question-next" disabled>Следующий вопрос →</button>
+  </div>
+</section>
+{% include "_problems.html" %}

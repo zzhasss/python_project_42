@@ -1,0 +1,79 @@
+<div class="workspace">
+  <section class="panel board" aria-label="Визуализация сортировки">
+    <div class="line"><h2 id="segment">Весь массив</h2><span id="counter"></span></div>
+    <div class="overview" id="overview" role="img"></div>
+    <div class="fieldbox">
+      <span id="offscreen" hidden></span>
+      <div id="track" tabindex="0" aria-label="Рабочая область сортировки">
+        <div id="strip">
+          <div class="limit left"></div><div class="limit right"></div>
+          <div id="magnet" aria-hidden="true" hidden>
+            <svg viewBox="0 0 64 64" fill="none">
+              <defs>
+                <linearGradient id="lilac" x1="0" y1="0" x2=".4" y2="1">
+                  <stop stop-color="#aba9ff"/><stop offset="1" stop-color="#6862df"/>
+                </linearGradient>
+              </defs>
+              <path d="M12 47V30a20 20 0 0 1 40 0v17" stroke="#514cb7" stroke-width="14" stroke-linecap="round"/>
+              <path d="M12 44V27a20 20 0 0 1 40 0v17" stroke="url(#lilac)" stroke-width="14" stroke-linecap="round"/>
+              <path d="M12 27a20 20 0 0 1 40 0" stroke="#ffffff70" stroke-width="2" transform="translate(0 -4)" stroke-linecap="round"/>
+              <path d="M5 38h14v9q0 4-4 4H9q-4 0-4-4Z" fill="#8de1dc"/>
+              <path d="M45 38h14v9q0 4-4 4h-6q-4 0-4-4Z" fill="#d2c2ff"/>
+              <path d="M27 50h10l-5 6Z" fill="#8680ed"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="legend"><span class="less">Меньше</span><span id="pivot" class="equal">Опора</span><span class="more">Больше</span></div>
+    </div>
+    <p id="message" aria-live="polite">Загрузка примера…</p>
+    <div class="stats">
+      <span>Сравнения <b id="comparisons">0</b></span>
+      <span>Обмены <b id="swaps">0</b></span>
+      <span>Глубина <b id="depth">1</b></span>
+    </div>
+    <input type="range" min="0" max="1" value="0" id="timeline" aria-label="Перейти к шагу">
+    {% include "_controls.html" %}
+  </section>
+  <section class="panel source">
+    <h2>Код на Python</h2>
+    <pre><code><span><i>def</i> sort(a, lo, hi):</span>
+<span>    <i>if</i> lo &gt;= hi: <i>return</i></span>
+<span>    p = a[(lo + hi) // 2]</span>
+<span>    lt, i, gt = lo, lo, hi</span>
+<span>    <i>while</i> i &lt;= gt:</span>
+<span>        <i>if</i> a[i] &lt; p:</span>
+<span>            a[lt], a[i] = a[i], a[lt]</span>
+<span>            lt += 1</span>
+<span>            i += 1</span>
+<span>        <i>elif</i> a[i] &gt; p:</span>
+<span>            a[i], a[gt] = a[gt], a[i]</span>
+<span>            gt -= 1</span>
+<span>        <i>else</i>:</span>
+<span>            i += 1</span>
+<span>    sort(a, lo, lt - 1)</span>
+<span>    sort(a, gt + 1, hi)</span>
+<span>sort(a, 0, len(a) - 1)</span></code></pre>
+    <p>Верхняя полоска показывает весь массив. Высота столбика соответствует числу. Если весь ряд не помещается, нижняя черта в обзоре показывает видимую часть. Скобки ограничивают текущий участок, рамка отмечает проверяемый кубик.</p>
+  </section>
+</div>
+<article class="panel prose theory">
+  <h2>Как магнит делит массив на три группы?</h2>
+  <p>Магнит отмечает опорный элемент. Выбираем его в середине участка, при чётной длине берём левую из двух середин. Значение опоры сохраняется, даже если сам кубик переместится.</p>
+  <p>В массиве <code>[3, 8, 4, 5, 1, 6, 9]</code> опора равна 5. Проверяем кубики слева направо. Когда доходим до 8, меняем её с последним непроверенным числом 9. Девятку ещё не проверяли, поэтому остаёмся на том же индексе.</p>
+  <ul>
+    <li>Слева от <code>lt</code> находятся числа меньше опоры.</li>
+    <li>От <code>lt</code> до <code>i</code>, не включая <code>i</code>, стоят равные опоре числа.</li>
+    <li>От <code>i</code> до <code>gt</code> включительно лежат непроверенные числа.</li>
+    <li>Справа от <code>gt</code> находятся числа больше опоры.</li>
+  </ul>
+  <p>Когда непроверенных чисел не остаётся, вся средняя группа занимает окончательные позиции. Рекурсивно сортируем левую и правую части. Участок из одного элемента уже отсортирован.</p>
+  <h3>Как читать счётчики</h3>
+  <p>Считаем проверки значений в условиях <code>&lt;</code> и <code>&gt;</code>. Если первое условие ложно, выполняются два сравнения. Обмен учитываем только для разных позиций. Глубина показывает текущий уровень рекурсии. Первый вызов имеет глубину 1, после завершения всех вызовов она равна 0.</p>
+  <h3>Сложность</h3>
+  <p>При сбалансированном делении требуется O(n log n) времени и O(log n) памяти стека. При постоянно неравных разбиениях на 0 и n − 1 элементов оценки достигают O(n²) и O(n). Если все числа равны, хватает одного линейного прохода. История для перемотки хранится отдельно.</p>
+  {% include "_application.html" %}
+</article>
+{% include "_quiz.html" %}
+<div class="actions"><a class="btn" href="{{ url_for('lesson_page', slug='insertion-sort') }}">← Сортировка вставками</a>
+<a class="btn primary" href="{{ url_for('category_page', group='graphs') }}">Обход графов →</a></div>

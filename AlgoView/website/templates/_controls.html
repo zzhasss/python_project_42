@@ -1,0 +1,22 @@
+    <div class="controls">
+      <button id="reset" title="Сначала" aria-label="Сначала">↺</button>
+      <button id="previous" title="Шаг назад" aria-label="Шаг назад">←</button>
+      <button id="play" class="primary">Пуск</button>
+      <button id="next" title="Шаг вперёд" aria-label="Шаг вперёд">→</button>
+      <select id="speed" aria-label="Скорость воспроизведения">
+        <option value="0.25">0,25×</option><option value="0.5">0,5×</option>
+        <option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
+      </select>
+    </div>
+    {% if sorting or graph %}
+    <div class="jumps">
+      {% if graph %}
+      <button id="discover">Следующая вершина</button>
+      {% else %}
+      <button id="skip">{{ {'bubble': 'Конец прохода', 'insertion': 'До вставки', 'quick': 'Завершить разделение'}[lesson.player] }}</button>
+      {% endif %}
+      <button id="finish">К результату</button>
+    </div>
+    <p class="auto-note" id="auto-note" hidden>Ускоренный показ. Стрелками можно просмотреть каждый шаг.</p>
+    {% endif %}
+    <p class="hint">Пробел — запуск и пауза · Стрелки ← → — по шагам</p>

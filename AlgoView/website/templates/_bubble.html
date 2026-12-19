@@ -1,0 +1,42 @@
+<div class="workspace">
+  <section class="panel board" aria-label="Визуализация сортировки">
+    <div class="line"><h2 id="pass">По возрастанию</h2><span id="counter"></span></div>
+    <div class="sea" tabindex="0" aria-label="Массив пузырей">
+      <div id="bubbles"></div>
+    </div>
+    <p id="message" aria-live="polite">Загрузка примера…</p>
+    <div class="stats">
+      <span>Сравнения <b id="comparisons">0</b></span>
+      <span>Обмены <b id="swaps">0</b></span>
+      <span>На месте <b id="fixed">0</b></span>
+    </div>
+    <input type="range" min="0" max="1" value="0" id="timeline" aria-label="Перейти к шагу">
+    {% include "_controls.html" %}
+  </section>
+  <section class="panel source">
+    <h2>Код на Python</h2>
+    <pre><code><span><i>def</i> bubble_sort(a):</span>
+<span>    <i>for</i> end <i>in</i> range(len(a)-1, 0, -1):</span>
+<span>        <i>for</i> i <i>in</i> range(end):</span>
+<span>            <i>if</i> a[i] &gt; a[i+1]:</span>
+<span>                temp = a[i]</span>
+<span>                a[i] = a[i+1]</span>
+<span>                a[i+1] = temp</span>
+<span>    <i>return</i> a</span></code></pre>
+    <p>Бирюзовый и персиковый пузыри образуют текущую пару.</p>
+    <p>Зелёные пузыри уже заняли окончательные места. В следующем проходе их пропускаем.</p>
+  </section>
+</div>
+<article class="panel prose theory">
+  <h2>Как самое большое число оказывается справа?</h2>
+  <p>Возьмём <code>[2, 8, 3, 5, 9]</code>. Первая пара уже стоит по порядку. Затем 8 меняется местами с 3, потом с 5 и останавливается перед 9. За первый проход мы сравнили четыре пары и сделали два обмена.</p>
+  <p>В каждой паре большее число остаётся справа и участвует в следующем сравнении. Поэтому в конце прохода на правой границе окажется максимум рассматриваемой части. Равные числа не меняются местами и сохраняют исходный порядок.</p>
+  <h3>Почему сортировка продолжается, когда числа уже по порядку?</h3>
+  <p>В этой версии нет досрочной остановки. Для пяти элементов всегда будет 4 + 3 + 2 + 1 = 10 сравнений. Для массива длины n это n(n − 1) / 2 сравнений, то есть <b>O(n²)</b>. Число обменов зависит от исходного порядка.</p>
+  <p>Функция из примера меняет массив на месте и использует <b>O(1)</b> дополнительной памяти. Для перемотки сайт отдельно сохраняет копию массива на каждом шаге.</p>
+  {% include "_application.html" %}
+</article>
+{% include "_quiz.html" %}
+<div class="actions"><a class="btn" href="{{ url_for('catalog') }}">Все алгоритмы</a>
+  <a class="btn primary" href="{{ url_for('lesson_page', slug='insertion-sort') }}">Сортировка вставками →</a>
+</div>

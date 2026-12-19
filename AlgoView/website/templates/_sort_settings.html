@@ -1,0 +1,25 @@
+<section class="panel settings">
+  <form id="settings" action="{{ url_for(lesson.player ~ '_steps') }}" method="post">
+    <div class="switch">
+      <label><input type="radio" name="mode" value="generate" checked>Генератор</label>
+      <label><input type="radio" name="mode" value="manual">Свой массив</label>
+    </div>
+    <label class="field manual" hidden>Числа через запятую или пробел
+      <input name="numbers" value="2, 8, 3, 5, 9" maxlength="500" disabled required>
+    </label>
+    <label class="field generated">Размер массива
+      <input name="size" type="number" min="2" max="50" value="8" required>
+    </label>
+    <label class="field generated">Порядок чисел
+      <select name="order">
+        <option value="random" selected>Случайный</option>
+        <option value="ascending">По возрастанию</option>
+        <option value="descending">По убыванию</option>
+        <option value="few">С повторами</option>
+      </select>
+    </label>
+    <button class="primary" type="submit">Сгенерировать</button>
+  </form>
+  <p class="hint">От 2 до 50 элементов · Целые числа от 1 до 100</p>
+  <p id="error" role="alert" hidden></p>
+</section>

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Страница не найдена{% endblock %}
+{% block body %}
+<h1>Страница не найдена</h1>
+<p class="lead">Проверьте адрес или выберите урок в каталоге.</p>
+<a class="btn primary" href="{{ url_for('catalog') }}">Все алгоритмы →</a>
+{% endblock %}

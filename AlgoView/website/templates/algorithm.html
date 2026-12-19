@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ lesson.name }}{% endblock %}
+{% set binary = lesson.slug == 'binary-search' %}
+{% set graph = lesson.player == 'graphs' %}
+{% set sorting = category.slug == 'sorting' %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/visualization.css', v=5) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css', v=8) }}">
+{% if binary or lesson.player != 'player' %}
+  {% set style = 'binary' if binary else lesson.player %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/' ~ style ~ '.css', v=5) }}">
+{% endif %}
+<script defer src="{{ url_for('static', filename='js/quiz.js', v=6) }}"></script>
+<script defer src="{{ url_for('static', filename='js/problems.js', v=8) }}"></script>
+{% if sorting or graph %}
+  <script defer src="{{ url_for('static', filename='js/playback.js') }}"></script>
+{% endif %}
+{% if sorting %}
+  <script defer src="{{ url_for('static', filename='js/sorting.js') }}"></script>
+{% endif %}
+<script defer src="{{ url_for('static', filename='js/' ~ lesson.player ~ '.js', v=5) }}"></script>
+{% endblock %}
+{% block body %}
+<div class="crumbs">
+  <a href="{{ url_for('catalog') }}">Алгоритмы</a> / 
+  <a href="{{ url_for('category_page', group=category.slug) }}">{{ category.name }}</a> /
+  {{ lesson.name }}
+</div>
+<h1>{{ lesson.name }}</h1>
+<p class="lead">{{ lesson.description }}</p>
+<details class="complexity">
+  <summary>
+    <span>{{ 'Время' if graph else 'Время в среднем' }} <b>{{ lesson.time }}</b></span>
+    <span>Доп. память{% if lesson.player == 'quick' %} в среднем{% endif %} <b>{{ lesson.space }}</b></span>
+    <span class="help"><span aria-hidden="true">ⓘ</span> Как это читать?</span>
+  </summary>
+  <div class="cost">
+    <p>Запись O(…) показывает, как с ростом объёма данных меняются затраты алгоритма. {% if graph %}V — число вершин, E — число рёбер.{% else %}n — число элементов массива.{% endif %}</p>
+    <p><b>Время {{ lesson.time }}</b> · {{ lesson.time_note }}</p>
+    <p><b>Память {{ lesson.space }}</b> · {{ lesson.space_note }}</p>
+    <small>Скорость анимации и память для перемотки в эти оценки не входят.</small>
+  </div>
+</details>
+{% if graph %}
+  {% include "_graph.html" %}
+{% elif sorting %}
+  {% include "_sort_settings.html" %}
+  {% include "_" ~ lesson.player ~ ".html" %}
+{% else %}
+  {% include "_search.html" %}
+  {% include "_binary.html" if binary else "_linear.html" %}
+{% endif %}
+{% endblock %}
